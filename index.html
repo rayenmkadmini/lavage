@@ -2,212 +2,240 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Let's Wash Park 3D</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Wash Park Tataouine — Maquette 3D</title>
+<meta name="description" content="Maquette 3D interactive de la station de lavage auto self-service Wash Park à Tataouine — mode jour / nuit.">
+<meta property="og:title" content="Wash Park Tataouine — Maquette 3D">
+<meta property="og:description" content="Visite 3D interactive de la station Wash Park (mode jour / nuit).">
+<meta property="og:image" content="apercu.jpg">
+<meta name="theme-color" content="#000DFF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23000DFF'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23F8C028'/%3E%3C/svg%3E">
 <style>
-/* VOICE: vitrine de marque, nette et lumineuse, comme une maquette d'architecte posée sur la table du client.
-   IDEA: la maquette 3D elle-même, plein écran, avec un bandeau d'enseigne Let's Wash Park.
-   PICTURE: la station entière sous un ciel du sud tunisien, ombres portées, enseignes et affiches réelles.
-   COLOUR and TYPE: bleu marine LWP #0b2a6f dominant, jaune LWP #ffc629 accent, ciel clair ; Barlow Condensed 700 + Barlow.
-   LAYOUT: canvas plein écran ; enseigne en haut à gauche ; rangée de vues en bas ; aide discrète. */
-:root{color-scheme:light dark;--navy:#0b2a6f;--navy2:#07194a;--yel:#ffc629;--ink:#fff;--bg:light-dark(#cfe3f5,#0b1426)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow:hidden}
-#stage{position:fixed;inset:0}
-#stage canvas{display:block;width:100%;height:100%;touch-action:none}
-.sign{position:fixed;top:max(14px,env(safe-area-inset-top));left:14px;display:flex;align-items:stretch;border-radius:10px;overflow:hidden;box-shadow:0 6px 24px rgba(3,14,40,.35);max-width:calc(100% - 28px)}
-.sign .bar{width:8px;background:var(--yel)}
-.sign .txt{background:var(--navy);padding:10px 16px 10px 14px}
-.sign h1{margin:0;font:700 clamp(22px,4vw,32px)/1.05 "Barlow Condensed",sans-serif;letter-spacing:.2px}
-.sign h1 b{color:var(--yel);font-weight:700}
-.sign p{margin:2px 0 0;font-size:14px;color:#c9d6f2}
-.views{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:6px;padding:6px;background:rgba(7,25,74,.88);border-radius:14px;max-width:calc(100% - 20px);overflow-x:auto;scroll-snap-type:x mandatory;backdrop-filter:blur(6px)}
-.views button{flex:none;scroll-snap-align:start;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:transparent;color:#e7eeff;font:600 16px Barlow,sans-serif;cursor:pointer;white-space:nowrap}
-.views button:hover{background:rgba(255,255,255,.1)}
-.views button[aria-pressed=true]{background:var(--yel);color:var(--navy2)}
-.views button:focus-visible,.tool:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-.tools{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;display:flex;gap:6px}
-.tool{min-width:44px;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:rgba(7,25,74,.88);color:#e7eeff;font:600 15px Barlow,sans-serif;cursor:pointer}
-.tool[aria-pressed=true]{background:var(--yel);color:var(--navy2)}
-.help{position:fixed;right:14px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 70px);margin:0;padding:8px 12px;border-radius:10px;background:rgba(7,25,74,.75);font-size:13px;color:#dbe5ff;max-width:260px}
-#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--navy);z-index:5;transition:opacity .6s}
-#load.done{opacity:0;pointer-events:none}
-#load .box{text-align:center;width:min(320px,80vw)}
-#load strong{display:block;font:700 30px "Barlow Condensed",sans-serif}
-#load .meter{height:8px;margin:14px 0 8px;border-radius:8px;background:rgba(255,255,255,.15);overflow:hidden}
-#load .meter i{display:block;height:100%;width:0;background:var(--yel);transition:width .2s}
-#load small{color:#c9d6f2;font-size:14px}
-@media(max-width:600px){.help{display:none}.sign p{display:none}.tools{top:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 64px);right:10px}}
-@media(prefers-reduced-motion:reduce){#load{transition:none}}
+:root{--blue:#000DFF;--yellow:#F8C028;--ink:#0b1030;--glass:rgba(10,14,40,.62)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0a0f2e;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:#fff}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.bar{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;pointer-events:none;z-index:5}
+.brand{pointer-events:auto;display:flex;align-items:center;gap:12px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 16px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 4px var(--blue)}
+.brand b{font-size:17px;letter-spacing:.3px}
+.brand span{display:block;font-size:12px;opacity:.75;margin-top:1px}
+.tools{pointer-events:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn{appearance:none;border:1px solid rgba(255,255,255,.16);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font:600 14px/1 inherit;font-family:inherit;padding:11px 15px;border-radius:12px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .2s,border-color .2s,transform .1s}
+.btn:hover{border-color:rgba(255,255,255,.4)}
+.btn:active{transform:scale(.97)}
+.btn.on{background:var(--blue);border-color:var(--blue)}
+.btn.night.on{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+.btn svg{width:18px;height:18px;flex:none}
+.scenes{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:14px;z-index:5;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}
+.scenes::-webkit-scrollbar{display:none}
+.scenes button{appearance:none;border:0;background:transparent;color:#fff;font:600 13px/1 inherit;font-family:inherit;padding:10px 13px;border-radius:9px;cursor:pointer;white-space:nowrap;opacity:.82}
+.scenes button:hover{opacity:1;background:rgba(255,255,255,.08)}
+.scenes button.on{background:var(--blue);opacity:1}
+.hint{position:fixed;left:18px;top:84px;font-size:12px;z-index:4;pointer-events:none;background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:7px 11px;border-radius:9px;opacity:.9}
+#load{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 40%,#1420ff 0%,#000DFF 35%,#000a9e 100%);transition:opacity .6s}
+#load h1{font-size:30px;letter-spacing:.5px}
+#load p{opacity:.8;font-size:14px}
+.prog{width:min(320px,70vw);height:6px;border-radius:6px;background:rgba(255,255,255,.2);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--yellow);transition:width .2s}
+@media (max-width:720px){.brand span{display:none}.btn .lbl{display:none}.btn{padding:11px}.hint{display:none}.scenes{bottom:12px}}
 </style>
 </head>
 <body>
-<div id="stage" aria-label="Maquette 3D interactive de la station Let's Wash Park"></div>
-
-<div class="sign"><div class="bar"></div><div class="txt">
-  <h1>Let's Wash Park <b>· maquette 3D</b></h1>
-  <p>Station de lavage self-service · Tataouine</p>
-</div></div>
-
-<div class="tools">
-  <button class="tool" id="spin" aria-pressed="false" title="Rotation automatique">Rotation</button>
-  <button class="tool" id="full" title="Plein écran">Plein écran</button>
+<script>window.addEventListener("error",e=>{var m=document.getElementById("lmsg");if(m)m.textContent="Erreur : "+(e.message||e);});window.addEventListener("unhandledrejection",e=>{var m=document.getElementById("lmsg");if(m)m.textContent="Erreur : "+(e.reason&&e.reason.message||e.reason);});</script>
+<div id="load"><h1>Wash Park · Tataouine</h1><p id="lmsg">Chargement de la maquette 3D…</p><div class="prog"><i id="lbar"></i></div></div>
+<canvas id="c" tabindex="0"></canvas>
+<div class="bar">
+  <div class="brand"><div class="dot"></div><div><b>Wash Park · Tataouine</b><span>Lavage auto self-service — maquette 3D</span></div></div>
+  <div class="tools">
+    <button class="btn night" id="bNight" title="Mode jour / nuit"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="lbl">Mode nuit</span></button>
+    <button class="btn on" id="bRot" title="Rotation automatique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg><span class="lbl">Rotation</span></button>
+    <button class="btn" id="bShot" title="Capture d'écran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg><span class="lbl">Capture</span></button>
+    <button class="btn" id="bFull" title="Plein écran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
 </div>
+<div class="scenes" id="scenes"></div>
+<div class="hint">Glisser : tourner · Molette / pincer : zoom · Clic droit / 2 doigts : déplacer</div>
+<script type="importmap">{"imports":{"three":"./js/three.module.min.js","three/addons/":"./js/"}}</script>
+<script type="module">
+const $=id=>document.getElementById(id);
+const setP=(f,msg)=>{$('lbar').style.width=(f*100).toFixed(0)+'%';if(msg)$('lmsg').textContent=msg;};
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/OrbitControls.js';
+const META=await (await fetch('data/scene.json')).json();
+setP(.05);
 
-<nav class="views" id="views" aria-label="Points de vue"></nav>
-<p class="help">Glisser pour tourner · molette ou pincement pour zoomer · clic droit ou deux doigts pour déplacer</p>
+// ---------- renderer ----------
+const canvas=$('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setSize(innerWidth,innerHeight,false);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.0;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const maxAniso=renderer.capabilities.getMaxAnisotropy();
+const maxTex=renderer.capabilities.maxTextureSize;
 
-<div id="load"><div class="box"><strong>Let's Wash Park</strong><div class="meter"><i id="bar"></i></div><small id="msg">Chargement de la maquette…</small></div></div>
+const scene=new THREE.Scene();
+const [x0,y0,z0,x1,y1,z1]=META.bounds;
+const center=new THREE.Vector3((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);
+const size=Math.max(x1-x0,z1-z0);
+const camera=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,0.05,size*20);
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/BufferGeometryUtils.js"></script>
-<script>
+// ---------- geometry ----------
+setP(.1,'Lecture de la géométrie…');
+const GEO=await (await fetch('data/geometry.bin')).arrayBuffer();
+
+// ---------- textures ----------
+const texObjs=[];
+for(let i=0;i<META.textures.length;i++){
+  const t=META.textures[i];
+  setP(.15+.7*i/META.textures.length,'Chargement des visuels '+(i+1)+'/'+META.textures.length+'…');
+  const img=new Image();
+  img.src='textures/'+t.file;
+  try{await img.decode();}catch(e){await new Promise(r=>img.onload=r);}
+  let src=img;
+  if(Math.max(img.width,img.height)>maxTex){ // safety for small GPUs
+    const s=maxTex/Math.max(img.width,img.height),cv=document.createElement('canvas');
+    cv.width=Math.round(img.width*s);cv.height=Math.round(img.height*s);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);src=cv;
+  }
+  const tx=new THREE.Texture(src);
+  tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=maxAniso;tx.generateMipmaps=true;
+  tx.minFilter=THREE.LinearMipmapLinearFilter;tx.magFilter=THREE.LinearFilter;tx.needsUpdate=true;
+  texObjs.push(tx);
+}
+setP(.88,'Construction de la scène…');
+
+// ---------- materials ----------
+const mats={},glowMats=[],glassMats=[];
+const col=c=>new THREE.Color().setRGB(c[0]/255,c[1]/255,c[2]/255,THREE.SRGBColorSpace);
+for(const [k,m] of Object.entries(META.materials)){
+  const lname=k.toLowerCase();
+  const p={color:col(m.c),roughness:.78,metalness:0,side:THREE.DoubleSide};
+  if(m.t!==undefined){
+    const base=texObjs[m.t];
+    const tx=m.img?base:base.clone();
+    if(!m.img){tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.needsUpdate=true;}
+    else{tx.wrapS=tx.wrapT=THREE.ClampToEdgeWrapping;}
+    p.map=tx;p.color=new THREE.Color(1,1,1);
+    if(META.textures[m.t].alpha){p.transparent=true;p.alphaTest=.5;}
+  }
+  if(/m[ée]tal|acier|galva|inox|chrom|lance/.test(lname)){p.metalness=.65;p.roughness=.32;}
+  if(/vitr|verre|glass/.test(lname)){p.roughness=.06;p.metalness=.1;}
+  if(m.a<1){p.transparent=true;p.opacity=m.a;p.depthWrite=false;}
+  if(m.img){p.roughness=.55;p.polygonOffset=true;p.polygonOffsetFactor=-2;p.polygonOffsetUnits=-2;}
+  const mat=new THREE.MeshStandardMaterial(p);
+  if(m.img&&p.map){glowMats.push(mat);}
+  if(/vitr|verre|glass/.test(lname))glassMats.push(mat);
+  mats[k]=mat;
+}
+const defMat=new THREE.MeshStandardMaterial({color:0xdddddd,roughness:.8,side:THREE.DoubleSide});
+
+// ---------- meshes ----------
+const root=new THREE.Group();scene.add(root);
+const signCenters=[];
+for(const me of META.meshes){
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(GEO,me.po,me.pn),3));
+  if(me.uo!==undefined)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(GEO,me.uo,me.un),2));
+  g.computeVertexNormals();g.computeBoundingBox();
+  const mat=mats[me.m]||defMat;
+  const mesh=new THREE.Mesh(g,mat);
+  mesh.castShadow=!mat.transparent;mesh.receiveShadow=true;
+  root.add(mesh);
+  if(META.materials[me.m]&&META.materials[me.m].img){const c=new THREE.Vector3();g.boundingBox.getCenter(c);signCenters.push(c);}
+}
+
+// ground
+const ground=new THREE.Mesh(new THREE.CircleGeometry(size*6,64),new THREE.MeshStandardMaterial({color:0xd8c19a,roughness:1}));
+ground.rotation.x=-Math.PI/2;ground.position.set(center.x,y0-0.03,center.z);ground.receiveShadow=true;scene.add(ground);
+
+// ---------- lights ----------
+const hemi=new THREE.HemisphereLight(0xdcecff,0xd2b48a,1.7);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff3e0,2.6);
+sun.position.set(center.x+size*.45,y0+size*.6,center.z+size*.3);sun.target.position.copy(center);
+sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
+const sc=sun.shadow.camera,half=size*.62;sc.left=-half;sc.right=half;sc.top=half;sc.bottom=-half;sc.near=1;sc.far=size*3;
+sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.03;
+scene.add(sun,sun.target);
+// night lights: cluster sign positions into a few warm floodlights
+const nightLights=[];
 {
-const stage = document.getElementById('stage');
-const bar = document.getElementById('bar'), msg = document.getElementById('msg'), load = document.getElementById('load');
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-if (!window.THREE) { msg.textContent = "Impossible de charger le moteur 3D (connexion internet requise)."; }
-else {
-if (THREE.ColorManagement) THREE.ColorManagement.legacyMode = false;
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.outputEncoding = THREE.sRGBEncoding;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.95;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-stage.appendChild(renderer.domElement);
-
-const scene = new THREE.Scene();
-const sky = new THREE.Color('#bcd8f2');
-scene.background = sky;
-scene.fog = new THREE.Fog(sky, 90, 260);
-
-const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 600);
-const controls = new THREE.OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-controls.maxPolarAngle = Math.PI * 0.495;
-controls.minDistance = 2; controls.maxDistance = 180;
-controls.autoRotateSpeed = 0.6;
-
-scene.add(new THREE.HemisphereLight('#e8f3ff', '#b69a72', 0.75));
-const sun = new THREE.DirectionalLight('#fff4e0', 1.25);
-sun.position.set(-30, 55, 35);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -55, right: 55, top: 55, bottom: -55, near: 1, far: 160 });
-sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
-scene.add(sun);
-
-// sol du désert autour de la parcelle
-const sand = new THREE.Mesh(new THREE.CircleGeometry(400, 64), new THREE.MeshStandardMaterial({ color: '#d9c29a', roughness: 1 }));
-sand.rotation.x = -Math.PI / 2; sand.position.y = -0.06; sand.receiveShadow = true;
-scene.add(sand);
-
-// SketchUp (x, y, z) -> scène (x - 24.9, z, -(y - 12.6))
-const su = (x, y, z) => new THREE.Vector3(x - 24.9, z, -(y - 12.6));
-const VIEWS = [
-  ["Vue d'ensemble", su(-12, -24, 27), su(21, 10, 0)],
-  ["Arrivée", su(-13, 1.5, 1.7), su(8, 11, 2.5)],
-  ["Pistes", su(5.5, 7.5, 5.5), su(22, 16, 1.5)],
-  ["Aspirateurs", su(31.5, 11.5, 6), su(12, 2, 0.5)],
-  ["Boutique & café", su(0.5, 10, 3.2), su(10, 4, 1.2)],
-  ["Vue de dessus", su(22, 12.49, 52), su(22, 12.5, 0)]
-];
-const nav = document.getElementById('views');
-nav.innerHTML = VIEWS.map((v, i) => `<button type="button" data-i="${i}" aria-pressed="${i === 0}">${v[0]}</button>`).join('');
-
-let tween = null;
-function goTo(i, instant) {
-  const [, eye, target] = VIEWS[i];
-  nav.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.i === i)));
-  if (instant || reduce) { camera.position.copy(eye); controls.target.copy(target); controls.update(); return; }
-  tween = { t0: performance.now(), d: 1100, p0: camera.position.clone(), q0: controls.target.clone(), p1: eye, q1: target };
-}
-nav.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { spinOff(); goTo(+b.dataset.i); } });
-
-const spinBtn = document.getElementById('spin');
-function spinOff() { controls.autoRotate = false; spinBtn.setAttribute('aria-pressed', 'false'); }
-spinBtn.addEventListener('click', () => { controls.autoRotate = !controls.autoRotate; spinBtn.setAttribute('aria-pressed', String(controls.autoRotate)); });
-document.getElementById('full').addEventListener('click', () => {
-  const el = document.documentElement;
-  try { (document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen()).catch(() => {}); } catch (e) {}
-});
-controls.addEventListener('start', () => { tween = null; nav.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false')); });
-
-function resize() {
-  const w = stage.clientWidth, h = stage.clientHeight;
-  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-}
-const ro = new ResizeObserver(resize); ro.observe(stage); resize();
-
-const SMOOTH = /^(Tatou|Carrosserie|Lance|Jet d'eau)/;
-const METAL = /(Acier|métal|Lance)/i;
-
-async function build() {
-  const [meta, bin] = await Promise.all([
-    fetch('scene.json').then(r => r.json()),
-    fetch('geometry.json').then(r => r.json()).then(j => { const s = atob(j.b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; })
-  ]);
-  bar.style.width = '35%';
-  const loader = new THREE.TextureLoader();
-  const files = [...new Set(meta.meshes.map(m => m.t).filter(Boolean))];
-  const tex = {};
-  let done = 0;
-  await Promise.all(files.map(f => new Promise(res => loader.load('tex/' + f, t => {
-    t.encoding = THREE.sRGBEncoding; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; tex[f] = t;
-    bar.style.width = (35 + 60 * (++done / files.length)) + '%'; res();
-  }, undefined, () => res()))));
-
-  const group = new THREE.Group();
-  for (const m of meta.meshes) {
-    let g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(bin, m.off, m.cnt * 3), 3));
-    if (m.uv !== null && m.uv !== undefined) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(bin, m.uv, m.cnt * 2), 2));
-    if (SMOOTH.test(m.n) && !g.attributes.uv && THREE.BufferGeometryUtils) g = THREE.BufferGeometryUtils.mergeVertices(g, 1e-4);
-    g.computeVertexNormals();
-    const map = m.t ? tex[m.t] : null;
-    const isImage = m.n.startsWith('__image');
-    const mat = new THREE.MeshStandardMaterial({
-      color: map ? 0xffffff : new THREE.Color(`rgb(${m.c[0]},${m.c[1]},${m.c[2]})`),
-      map, side: THREE.DoubleSide,
-      roughness: METAL.test(m.n) ? 0.45 : 0.85, metalness: METAL.test(m.n) ? 0.35 : 0,
-      transparent: m.a < 1, opacity: m.a,
-      polygonOffset: isImage, polygonOffsetFactor: isImage ? -2 : 0, polygonOffsetUnits: isImage ? -2 : 0
-    });
-    const mesh = new THREE.Mesh(g, mat);
-    mesh.castShadow = m.a >= 1 && !isImage;
-    mesh.receiveShadow = true;
-    mesh.name = m.n;
-    group.add(mesh);
+  const cells={},cs=9;
+  for(const c of signCenters){const k=Math.round(c.x/cs)+','+Math.round(c.z/cs);(cells[k]=cells[k]||[]).push(c);}
+  const groups=Object.values(cells).sort((a,b)=>b.length-a.length).slice(0,10);
+  for(const gr of groups){
+    const c=gr.reduce((a,v)=>a.add(v),new THREE.Vector3()).multiplyScalar(1/gr.length);
+    const L=new THREE.PointLight(0xffe2bd,0,24,1.5);L.position.set(c.x,Math.max(y0+2.6,c.y-0.6),c.z);scene.add(L);nightLights.push(L);
   }
-  scene.add(group);
-  bar.style.width = '100%';
-  goTo(0, true);
-  setTimeout(() => load.classList.add('done'), 250);
 }
-build().catch(err => { msg.textContent = "La maquette n'a pas pu être chargée."; console.error(err); });
+const moon=new THREE.DirectionalLight(0x8fa8ff,0);moon.position.set(center.x-size*.4,y0+size*.5,center.z-size*.3);moon.target.position.copy(center);scene.add(moon,moon.target);
 
-const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-renderer.setAnimationLoop(now => {
-  if (tween) {
-    const k = Math.min(1, (now - tween.t0) / tween.d), e = ease(k);
-    camera.position.lerpVectors(tween.p0, tween.p1, e);
-    controls.target.lerpVectors(tween.q0, tween.q1, e);
-    if (k >= 1) tween = null;
-  }
-  controls.update();
-  renderer.render(scene, camera);
+// sky
+function skyTex(top,mid,bot){const cv=document.createElement('canvas');cv.width=8;cv.height=512;const g=cv.getContext('2d');const gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,top);gr.addColorStop(.55,mid);gr.addColorStop(1,bot);g.fillStyle=gr;g.fillRect(0,0,8,512);
+  if(top==='#02040f'){g.fillStyle='#fff';for(let i=0;i<0;i++);} const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;}
+const daySky=skyTex('#3f8ee8','#9cc9f2','#eef4f6'), nightSky=skyTex('#02040f','#0a1240','#1b1f55');
+scene.background=daySky;
+scene.fog=new THREE.Fog(0xe9eff2,size*1.6,size*6);
+
+let night=false;
+function applyMode(){
+  scene.background=night?nightSky:daySky;
+  scene.fog.color.set(night?0x0d1238:0xe9eff2);
+  hemi.intensity=night?.09:1.7; hemi.color.set(night?0x6d7cff:0xdcecff);
+  sun.intensity=night?0:2.6; sun.castShadow=!night;
+  moon.intensity=night?.35:0;
+  nightLights.forEach(l=>l.intensity=night?26:0);
+  glowMats.forEach(m=>{m.emissive.set(night?0xffffff:0x000000);m.emissiveMap=night?m.map:null;m.emissiveIntensity=night?.42:0;m.needsUpdate=true;});
+  glassMats.forEach(m=>{m.emissive.set(night?0xffc987:0x000000);m.emissiveIntensity=night?.55:0;});
+  renderer.toneMappingExposure=night?1.05:1.08;
+  $('bNight').classList.toggle('on',night);
+  $('bNight').querySelector('.lbl').textContent=night?'Mode jour':'Mode nuit';
+}
+
+// ---------- controls ----------
+const controls=new OrbitControls(camera,canvas);
+controls.enableDamping=true;controls.dampingFactor=.07;
+controls.maxPolarAngle=Math.PI*.495;controls.minDistance=1.2;controls.maxDistance=size*3;
+controls.autoRotateSpeed=.55;controls.autoRotate=true;controls.screenSpacePanning=true;
+let rotOn=true,resumeT=null;
+function setRot(v){rotOn=v;controls.autoRotate=v;$('bRot').classList.toggle('on',v);}
+controls.addEventListener('start',()=>{controls.autoRotate=false;clearTimeout(resumeT);});
+controls.addEventListener('end',()=>{clearTimeout(resumeT);if(rotOn)resumeT=setTimeout(()=>controls.autoRotate=rotOn,5000);});
+
+// scenes
+let anim=null;
+function goTo(eye,target,fov,instant){
+  const e=new THREE.Vector3(...eye),t=new THREE.Vector3(...target);
+  if(instant){camera.position.copy(e);controls.target.copy(t);camera.fov=fov;camera.updateProjectionMatrix();return;}
+  anim={t0:performance.now(),d:1400,e0:camera.position.clone(),t0v:controls.target.clone(),e,t,f0:camera.fov,f:fov};
+}
+const sBox=$('scenes');
+const overview={n:'Vue globale',e:[center.x+size*.55,y0+size*.42,center.z+size*.6],t:[center.x,y0+1,center.z],f:40};
+const list=[overview,...META.scenes];
+list.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.n.replace(/^\d+\s*/,'');b.onclick=()=>{[...sBox.children].forEach(c=>c.classList.remove('on'));b.classList.add('on');goTo(s.e,s.t,Math.min(Math.max(s.f,25),75));};sBox.appendChild(b);});
+sBox.children[0].classList.add('on');
+goTo(overview.e,overview.t,overview.f,true);
+
+// buttons
+$('bNight').onclick=()=>{night=!night;applyMode();};
+$('bRot').onclick=()=>setRot(!rotOn);
+$('bFull').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();};
+$('bShot').onclick=()=>{renderer.render(scene,camera);const a=document.createElement('a');a.download='WashPark-3D-'+(night?'nuit':'jour')+'.png';a.href=canvas.toDataURL('image/png');a.click();};
+addEventListener('keydown',e=>{if(e.key==='n'||e.key==='N'){night=!night;applyMode();}if(e.key==='r'||e.key==='R')setRot(!rotOn);});
+
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false);}
+addEventListener('resize',resize);
+applyMode();
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+renderer.setAnimationLoop(now=>{
+  if(anim){const k=Math.min(1,(now-anim.t0)/anim.d),q=ease(k);camera.position.lerpVectors(anim.e0,anim.e,q);controls.target.lerpVectors(anim.t0v,anim.t,q);camera.fov=anim.f0+(anim.f-anim.f0)*q;camera.updateProjectionMatrix();if(k>=1)anim=null;}
+  controls.update();renderer.render(scene,camera);
 });
-}
-}
+setP(1,'Prêt');
+setTimeout(()=>{$('load').style.opacity=0;setTimeout(()=>$('load').remove(),650);},250);
 </script>
 </body>
 </html>
