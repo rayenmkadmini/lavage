@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Wash Park Tataouine — Maquette 3D</title>
+<meta name="claude:search" content="Interactive 3D model of the Wash Park self-service car wash station in Tataouine, built from a SketchUp model. Visitors orbit, zoom and pan around the station, switch day and night mode, and jump between preset views such as the entry lanes, vacuum area and café. Blue and yellow brand signage, mascot statue and wash bays are shown on a desert ground. A web architectural walkthrough or 3D maquette viewer.">
 <meta name="description" content="Maquette 3D interactive de la station de lavage auto self-service Wash Park à Tataouine — mode jour / nuit.">
 <meta property="og:title" content="Wash Park Tataouine — Maquette 3D">
 <meta property="og:description" content="Visite 3D interactive de la station Wash Park (mode jour / nuit).">
@@ -50,19 +51,19 @@ html,body{height:100%;overflow:hidden;background:#0a0f2e;font-family:"Segoe UI",
   <div class="tools">
     <button class="btn night" id="bNight" title="Mode jour / nuit"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="lbl">Mode nuit</span></button>
     <button class="btn on" id="bRot" title="Rotation automatique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg><span class="lbl">Rotation</span></button>
-    <button class="btn" id="bShot" title="Capture d'écran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg><span class="lbl">Capture</span></button>
     <button class="btn" id="bFull" title="Plein écran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
 </div>
 <div class="scenes" id="scenes"></div>
 <div class="hint">Glisser : tourner · Molette / pincer : zoom · Clic droit / 2 doigts : déplacer</div>
-<script type="importmap">{"imports":{"three":"./js/three.module.min.js","three/addons/":"./js/"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 const $=id=>document.getElementById(id);
 const setP=(f,msg)=>{$('lbar').style.width=(f*100).toFixed(0)+'%';if(msg)$('lmsg').textContent=msg;};
 import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/OrbitControls.js';
-const META=await (await fetch('data/scene.json')).json();
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const META=await (await fetch('data/views.json')).json();
 setP(.05);
 
 // ---------- renderer ----------
@@ -84,70 +85,46 @@ const center=new THREE.Vector3((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);
 const size=Math.max(x1-x0,z1-z0);
 const camera=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,0.05,size*20);
 
-// ---------- geometry ----------
-setP(.1,'Lecture de la géométrie…');
-const GEO=await (await fetch('data/geometry.bin')).arrayBuffer();
-
-// ---------- textures ----------
-const texObjs=[];
-for(let i=0;i<META.textures.length;i++){
-  const t=META.textures[i];
-  setP(.15+.7*i/META.textures.length,'Chargement des visuels '+(i+1)+'/'+META.textures.length+'…');
-  const img=new Image();
-  img.src='textures/'+t.file;
-  try{await img.decode();}catch(e){await new Promise(r=>img.onload=r);}
-  let src=img;
-  if(Math.max(img.width,img.height)>maxTex){ // safety for small GPUs
-    const s=maxTex/Math.max(img.width,img.height),cv=document.createElement('canvas');
-    cv.width=Math.round(img.width*s);cv.height=Math.round(img.height*s);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);src=cv;
-  }
-  const tx=new THREE.Texture(src);
-  tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=maxAniso;tx.generateMipmaps=true;
-  tx.minFilter=THREE.LinearMipmapLinearFilter;tx.magFilter=THREE.LinearFilter;tx.needsUpdate=true;
-  texObjs.push(tx);
+// ---------- model (exported from SketchUp as glTF) ----------
+async function fetchProgress(url,from,to,label){
+  const r=await fetch(url);const total=+r.headers.get('content-length')||8800000;
+  const rd=r.body.getReader();const parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;setP(from+(to-from)*Math.min(1,got/total),label+' '+Math.min(100,Math.round(got/total*100))+'%');}
+  const all=new Uint8Array(got);let o=0;for(const p of parts){all.set(p,o);o+=p.length;}
+  return new TextDecoder().decode(all);
 }
-setP(.88,'Construction de la scène…');
-
-// ---------- materials ----------
-const mats={},glowMats=[],glassMats=[];
-const col=c=>new THREE.Color().setRGB(c[0]/255,c[1]/255,c[2]/255,THREE.SRGBColorSpace);
-for(const [k,m] of Object.entries(META.materials)){
-  const lname=k.toLowerCase();
-  const p={color:col(m.c),roughness:.78,metalness:0,side:THREE.DoubleSide};
-  if(m.t!==undefined){
-    const base=texObjs[m.t];
-    const tx=m.img?base:base.clone();
-    if(!m.img){tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.needsUpdate=true;}
-    else{tx.wrapS=tx.wrapT=THREE.ClampToEdgeWrapping;}
-    p.map=tx;p.color=new THREE.Color(1,1,1);
-    if(META.textures[m.t].alpha){p.transparent=true;p.alphaTest=.5;}
-  }
-  if(/m[ée]tal|acier|galva|inox|chrom|lance/.test(lname)){p.metalness=.65;p.roughness=.32;}
-  if(/vitr|verre|glass/.test(lname)){p.roughness=.06;p.metalness=.1;}
-  if(m.a<1){p.transparent=true;p.opacity=m.a;p.depthWrite=false;}
-  if(m.img){p.roughness=.55;p.polygonOffset=true;p.polygonOffsetFactor=-2;p.polygonOffsetUnits=-2;}
-  const mat=new THREE.MeshStandardMaterial(p);
-  if(m.img&&p.map){glowMats.push(mat);}
-  if(/vitr|verre|glass/.test(lname))glassMats.push(mat);
-  mats[k]=mat;
-}
-const defMat=new THREE.MeshStandardMaterial({color:0xdddddd,roughness:.8,side:THREE.DoubleSide});
-
-// ---------- meshes ----------
-const root=new THREE.Group();scene.add(root);
-const signCenters=[];
-for(const me of META.meshes){
-  const g=new THREE.BufferGeometry();
-  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(GEO,me.po,me.pn),3));
-  if(me.uo!==undefined)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(GEO,me.uo,me.un),2));
-  g.computeVertexNormals();g.computeBoundingBox();
-  const mat=mats[me.m]||defMat;
-  const mesh=new THREE.Mesh(g,mat);
-  mesh.castShadow=!mat.transparent;mesh.receiveShadow=true;
-  root.add(mesh);
-  if(META.materials[me.m]&&META.materials[me.m].img){const c=new THREE.Vector3();g.boundingBox.getCenter(c);signCenters.push(c);}
-}
-
+const txt=await fetchProgress('data/model.json',.05,.75,'Chargement de la maquette…');
+const b64=JSON.parse(txt).b64;const bin=atob(b64);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+setP(.8,'Construction de la scène…');
+const gltf=await new Promise((res,rej)=>new GLTFLoader().parse(u8.buffer,'',res,rej));
+const root=gltf.scene;scene.add(root);
+const glowMats=[],glassMats=[],signCenters=[];const seen=new Set();
+root.traverse(o=>{
+  if(!o.isMesh)return;
+  o.castShadow=true;o.receiveShadow=true;
+  const list=Array.isArray(o.material)?o.material:[o.material];
+  list.forEach((m,i)=>{
+    const name=(m.name||'').toLowerCase();
+    if(!seen.has(m)){
+      seen.add(m);
+      m.emissive&&m.emissive.set(0x000000);m.emissiveIntensity=0;
+      if('ior' in m)m.ior=1.5; if('specularIntensity' in m)m.specularIntensity=.5;
+      m.roughness=.78;m.metalness=0;m.side=THREE.DoubleSide;
+      const img=m.map&&m.map.image;const big=img&&Math.max(img.width||0,img.height||0)>=48;
+      if(m.map){m.map.anisotropy=maxAniso;}
+      if(/m[ée]tal|acier|galva|inox|chrom|lance/.test(name)){m.metalness=.65;m.roughness=.32;}
+      if(/vitr|verre|glass/.test(name)){m.transparent=true;m.opacity=.45;m.depthWrite=false;m.roughness=.06;m.alphaTest=0;glassMats.push(m);}
+      else if(m.transparent&&m.opacity>=.99){m.transparent=false;}
+      if(/jet d'eau/.test(name)){m.transparent=true;m.opacity=.85;}
+      if(!m.map&&!/vitr|verre|glass|jet d'eau/.test(name)){m.alphaTest=0;m.transparent=false;m.opacity=1;}
+      m.userData.sign=!!big;
+      if(big){m.roughness=.55;glowMats.push(m);}
+      m.needsUpdate=true;
+    }
+    if(m.userData.sign){o.geometry.computeBoundingBox();const c=new THREE.Vector3();o.geometry.boundingBox.getCenter(c);o.localToWorld(c);signCenters.push(c);}
+    if(m.transparent)o.castShadow=false;
+  });
+});
 // ground
 const ground=new THREE.Mesh(new THREE.CircleGeometry(size*6,64),new THREE.MeshStandardMaterial({color:0xd8c19a,roughness:1}));
 ground.rotation.x=-Math.PI/2;ground.position.set(center.x,y0-0.03,center.z);ground.receiveShadow=true;scene.add(ground);
@@ -223,7 +200,6 @@ goTo(overview.e,overview.t,overview.f,true);
 $('bNight').onclick=()=>{night=!night;applyMode();};
 $('bRot').onclick=()=>setRot(!rotOn);
 $('bFull').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();};
-$('bShot').onclick=()=>{renderer.render(scene,camera);const a=document.createElement('a');a.download='WashPark-3D-'+(night?'nuit':'jour')+'.png';a.href=canvas.toDataURL('image/png');a.click();};
 addEventListener('keydown',e=>{if(e.key==='n'||e.key==='N'){night=!night;applyMode();}if(e.key==='r'||e.key==='R')setRot(!rotOn);});
 
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false);}
