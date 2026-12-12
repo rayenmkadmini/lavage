@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Wash Park Eco Tataouine — Maquette 3D</title>
+<meta name="claude:search" content="Interactive 3D model of the Wash Park self-service car wash station in Tataouine, built from a SketchUp model. Visitors orbit, zoom and pan around the station, switch day and night mode, and jump between preset views such as the entry lanes, vacuum area and café. Navy and yellow brand signage with black banners, mascot statue and wash bays are shown on a desert ground. A web architectural walkthrough or 3D maquette viewer.">
+<meta name="description" content="Maquette 3D interactive de la station de lavage auto self-service Wash Park à Tataouine — mode jour / nuit.">
+<meta property="og:title" content="Wash Park Tataouine — Maquette 3D">
+<meta property="og:description" content="Visite 3D interactive de la station Wash Park (mode jour / nuit).">
+<meta property="og:image" content="apercu.jpg">
+<meta name="theme-color" content="#0B2A6F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230B2A6F'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23FFC629'/%3E%3C/svg%3E">
+<style>
+:root{--blue:#0B2A6F;--yellow:#FFC629;--ink:#071a45;--glass:rgba(8,14,32,.66)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#050a1a;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:#fff}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.bar{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;pointer-events:none;z-index:5}
+.brand{pointer-events:auto;display:flex;align-items:center;gap:12px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 16px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 4px var(--blue)}
+.brand b{font-size:17px;letter-spacing:.3px}
+.brand span{display:block;font-size:12px;opacity:.75;margin-top:1px}
+.tools{pointer-events:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn{appearance:none;border:1px solid rgba(255,255,255,.16);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font:600 14px/1 inherit;font-family:inherit;padding:11px 15px;border-radius:12px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .2s,border-color .2s,transform .1s}
+.btn:hover{border-color:rgba(255,255,255,.4)}
+.btn:active{transform:scale(.97)}
+.btn.on{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+.btn.night.on{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+.btn svg{width:18px;height:18px;flex:none}
+.scenes{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:14px;z-index:5;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}
+.scenes::-webkit-scrollbar{display:none}
+.scenes button{appearance:none;border:0;background:transparent;color:#fff;font:600 13px/1 inherit;font-family:inherit;padding:10px 13px;border-radius:9px;cursor:pointer;white-space:nowrap;opacity:.82}
+.scenes button:hover{opacity:1;background:rgba(255,255,255,.08)}
+.scenes button.on{background:var(--yellow);color:var(--ink);opacity:1}
+.hint{position:fixed;left:18px;top:84px;font-size:12px;z-index:4;pointer-events:none;background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:7px 11px;border-radius:9px;opacity:.9}
+#load{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 40%,#1a3d8f 0%,#0B2A6F 40%,#050f2e 100%);transition:opacity .6s}
+#load h1{font-size:30px;letter-spacing:.5px}
+#load p{opacity:.8;font-size:14px}
+.prog{width:min(320px,70vw);height:6px;border-radius:6px;background:rgba(255,255,255,.2);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--yellow);transition:width .2s}
+@media (max-width:720px){.brand span{display:none}.btn .lbl{display:none}.btn{padding:11px}.hint{display:none}.scenes{bottom:12px}}
+</style>
+</head>
+<body>
+<script>window.addEventListener("error",e=>{var m=document.getElementById("lmsg");if(m)m.textContent="Erreur : "+(e.message||e);});window.addEventListener("unhandledrejection",e=>{var m=document.getElementById("lmsg");if(m)m.textContent="Erreur : "+(e.reason&&e.reason.message||e.reason);});</script>
+<div id="load"><h1>Wash Park Eco · Tataouine</h1><p id="lmsg">Chargement de la maquette 3D…</p><div class="prog"><i id="lbar"></i></div></div>
+<canvas id="c" tabindex="0"></canvas>
+<div class="bar">
+  <div class="brand"><div class="dot"></div><div><b>Wash Park Eco · Tataouine</b><span>Lavage auto self-service — maquette 3D</span></div></div>
+  <div class="tools">
+    <button class="btn night" id="bNight" title="Mode jour / nuit"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="lbl">Mode nuit</span></button>
+    <button class="btn on" id="bRot" title="Rotation automatique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg><span class="lbl">Rotation</span></button>
+    <button class="btn" id="bFull" title="Plein écran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</div>
+<div class="scenes" id="scenes"></div>
+<div class="hint">Glisser : tourner · Molette / pincer : zoom · Clic droit / 2 doigts : déplacer</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+const $=id=>document.getElementById(id);
+const setP=(f,msg)=>{$('lbar').style.width=(f*100).toFixed(0)+'%';if(msg)$('lmsg').textContent=msg;};
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const META=await (await fetch('data/views.json')).json();
+setP(.05);
+
+// ---------- renderer ----------
+const canvas=$('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setSize(innerWidth,innerHeight,false);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.0;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const maxAniso=renderer.capabilities.getMaxAnisotropy();
+const maxTex=renderer.capabilities.maxTextureSize;
+
+const scene=new THREE.Scene();
+const [x0,y0,z0,x1,y1,z1]=META.bounds;
+const center=new THREE.Vector3((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);
+const size=Math.max(x1-x0,z1-z0);
+const camera=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,0.05,size*20);
+
+// ---------- model (exported from SketchUp as glTF) ----------
+async function fetchProgress(url,from,to,label){
+  const r=await fetch(url);const total=+r.headers.get('content-length')||8800000;
+  const rd=r.body.getReader();const parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;setP(from+(to-from)*Math.min(1,got/total),label+' '+Math.min(100,Math.round(got/total*100))+'%');}
+  const all=new Uint8Array(got);let o=0;for(const p of parts){all.set(p,o);o+=p.length;}
+  return new TextDecoder().decode(all);
+}
+const txt=await fetchProgress('data/model.json',.05,.75,'Chargement de la maquette…');
+const b64=JSON.parse(txt).b64;const bin=atob(b64);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+setP(.8,'Construction de la scène…');
+const gltf=await new Promise((res,rej)=>new GLTFLoader().parse(u8.buffer,'',res,rej));
+const root=gltf.scene;scene.add(root);
+const glowMats=[],glassMats=[],signCenters=[];const seen=new Set();
+root.traverse(o=>{
+  if(!o.isMesh)return;
+  o.castShadow=true;o.receiveShadow=true;
+  const list=Array.isArray(o.material)?o.material:[o.material];
+  list.forEach((m,i)=>{
+    const name=(m.name||'').toLowerCase();
+    if(!seen.has(m)){
+      seen.add(m);
+      m.emissive&&m.emissive.set(0x000000);m.emissiveIntensity=0;
+      if('ior' in m)m.ior=1.5; if('specularIntensity' in m)m.specularIntensity=.5;
+      m.roughness=.78;m.metalness=0;m.side=THREE.DoubleSide;
+      const img=m.map&&m.map.image;const big=img&&Math.max(img.width||0,img.height||0)>=48;
+      if(m.map){m.map.anisotropy=maxAniso;}
+      if(/m[ée]tal|acier|galva|inox|chrom|lance/.test(name)){m.metalness=.65;m.roughness=.32;}
+      if(/vitr|verre|glass/.test(name)){m.transparent=true;m.opacity=.45;m.depthWrite=false;m.roughness=.06;m.alphaTest=0;glassMats.push(m);}
+      else if(m.transparent&&m.opacity>=.99){m.transparent=false;}
+      if(/jet d'eau/.test(name)){m.transparent=true;m.opacity=.85;}
+      if(!m.map&&!/vitr|verre|glass|jet d'eau/.test(name)){m.alphaTest=0;m.transparent=false;m.opacity=1;}
+      m.userData.sign=!!big;
+      if(big){m.roughness=.55;glowMats.push(m);}
+      m.needsUpdate=true;
+    }
+    if(m.userData.sign){o.geometry.computeBoundingBox();const c=new THREE.Vector3();o.geometry.boundingBox.getCenter(c);o.localToWorld(c);signCenters.push(c);}
+    if(m.transparent)o.castShadow=false;
+  });
+});
+// ground
+const ground=new THREE.Mesh(new THREE.CircleGeometry(size*6,64),new THREE.MeshStandardMaterial({color:0xd8c19a,roughness:1}));
+ground.rotation.x=-Math.PI/2;ground.position.set(center.x,y0-0.03,center.z);ground.receiveShadow=true;scene.add(ground);
+
+// ---------- lights ----------
+const hemi=new THREE.HemisphereLight(0xdcecff,0xd2b48a,1.7);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff3e0,2.6);
+sun.position.set(center.x+size*.45,y0+size*.6,center.z+size*.3);sun.target.position.copy(center);
+sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
+const sc=sun.shadow.camera,half=size*.62;sc.left=-half;sc.right=half;sc.top=half;sc.bottom=-half;sc.near=1;sc.far=size*3;
+sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.03;
+scene.add(sun,sun.target);
+// night lights: cluster sign positions into a few warm floodlights
+const nightLights=[];
+{
+  const cells={},cs=9;
+  for(const c of signCenters){const k=Math.round(c.x/cs)+','+Math.round(c.z/cs);(cells[k]=cells[k]||[]).push(c);}
+  const groups=Object.values(cells).sort((a,b)=>b.length-a.length).slice(0,10);
+  for(const gr of groups){
+    const c=gr.reduce((a,v)=>a.add(v),new THREE.Vector3()).multiplyScalar(1/gr.length);
+    const L=new THREE.PointLight(0xffe2bd,0,24,1.5);L.position.set(c.x,Math.max(y0+2.6,c.y-0.6),c.z);scene.add(L);nightLights.push(L);
+  }
+}
+const moon=new THREE.DirectionalLight(0x8fa8ff,0);moon.position.set(center.x-size*.4,y0+size*.5,center.z-size*.3);moon.target.position.copy(center);scene.add(moon,moon.target);
+
+// sky
+function skyTex(top,mid,bot){const cv=document.createElement('canvas');cv.width=8;cv.height=512;const g=cv.getContext('2d');const gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,top);gr.addColorStop(.55,mid);gr.addColorStop(1,bot);g.fillStyle=gr;g.fillRect(0,0,8,512);
+  if(top==='#02040f'){g.fillStyle='#fff';for(let i=0;i<0;i++);} const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;}
+const daySky=skyTex('#3f8ee8','#9cc9f2','#eef4f6'), nightSky=skyTex('#02040f','#0a1240','#1b1f55');
+scene.background=daySky;
+scene.fog=new THREE.Fog(0xe9eff2,size*1.6,size*6);
+
+let night=false;
+function applyMode(){
+  scene.background=night?nightSky:daySky;
+  scene.fog.color.set(night?0x0d1238:0xe9eff2);
+  hemi.intensity=night?.09:1.7; hemi.color.set(night?0x6d7cff:0xdcecff);
+  sun.intensity=night?0:2.6; sun.castShadow=!night;
+  moon.intensity=night?.35:0;
+  nightLights.forEach(l=>l.intensity=night?26:0);
+  glowMats.forEach(m=>{m.emissive.set(night?0xffffff:0x000000);m.emissiveMap=night?m.map:null;m.emissiveIntensity=night?.42:0;m.needsUpdate=true;});
+  glassMats.forEach(m=>{m.emissive.set(night?0xffc987:0x000000);m.emissiveIntensity=night?.55:0;});
+  renderer.toneMappingExposure=night?1.05:1.08;
+  $('bNight').classList.toggle('on',night);
+  $('bNight').querySelector('.lbl').textContent=night?'Mode jour':'Mode nuit';
+}
+
+// ---------- controls ----------
+const controls=new OrbitControls(camera,canvas);
+controls.enableDamping=true;controls.dampingFactor=.07;
+controls.maxPolarAngle=Math.PI*.495;controls.minDistance=1.2;controls.maxDistance=size*3;
+controls.autoRotateSpeed=.55;controls.autoRotate=true;controls.screenSpacePanning=true;
+let rotOn=true,resumeT=null;
+function setRot(v){rotOn=v;controls.autoRotate=v;$('bRot').classList.toggle('on',v);}
+controls.addEventListener('start',()=>{controls.autoRotate=false;clearTimeout(resumeT);});
+controls.addEventListener('end',()=>{clearTimeout(resumeT);if(rotOn)resumeT=setTimeout(()=>controls.autoRotate=rotOn,5000);});
+
+// scenes
+let anim=null;
+function goTo(eye,target,fov,instant){
+  const e=new THREE.Vector3(...eye),t=new THREE.Vector3(...target);
+  if(instant){camera.position.copy(e);controls.target.copy(t);camera.fov=fov;camera.updateProjectionMatrix();return;}
+  anim={t0:performance.now(),d:1400,e0:camera.position.clone(),t0v:controls.target.clone(),e,t,f0:camera.fov,f:fov};
+}
+const sBox=$('scenes');
+const overview={n:'Vue globale',e:[center.x+size*.55,y0+size*.42,center.z+size*.6],t:[center.x,y0+1,center.z],f:40};
+const list=[overview,...META.scenes];
+list.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.n.replace(/^\d+\s*/,'');b.onclick=()=>{[...sBox.children].forEach(c=>c.classList.remove('on'));b.classList.add('on');goTo(s.e,s.t,Math.min(Math.max(s.f,25),75));};sBox.appendChild(b);});
+sBox.children[0].classList.add('on');
+goTo(overview.e,overview.t,overview.f,true);
+
+// buttons
+$('bNight').onclick=()=>{night=!night;applyMode();};
+$('bRot').onclick=()=>setRot(!rotOn);
+$('bFull').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();};
+addEventListener('keydown',e=>{if(e.key==='n'||e.key==='N'){night=!night;applyMode();}if(e.key==='r'||e.key==='R')setRot(!rotOn);});
+
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false);}
+addEventListener('resize',resize);
+applyMode();
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+renderer.setAnimationLoop(now=>{
+  if(anim){const k=Math.min(1,(now-anim.t0)/anim.d),q=ease(k);camera.position.lerpVectors(anim.e0,anim.e,q);controls.target.lerpVectors(anim.t0v,anim.t,q);camera.fov=anim.f0+(anim.f-anim.f0)*q;camera.updateProjectionMatrix();if(k>=1)anim=null;}
+  controls.update();renderer.render(scene,camera);
+});
+setP(1,'Prêt');
+setTimeout(()=>{$('load').style.opacity=0;setTimeout(()=>$('load').remove(),650);},250);
+</script>
+</body>
+</html>

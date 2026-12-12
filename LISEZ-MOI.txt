@@ -1,0 +1,18 @@
+WASH PARK TATAOUINE — MAQUETTE 3D WEB
+=====================================
+
+Mise en ligne (hébergement) :
+1. Envoyer TOUT le contenu de ce dossier sur l'hébergement (FTP / cPanel /
+   Netlify / Vercel / GitHub Pages...), à la racine ou dans un sous-dossier
+   (ex. : www.site.tn/3d/).
+2. Garder la même structure : index.html, js/, data/, textures/, apercu.jpg.
+3. Ouvrir l'adresse dans le navigateur : https://votre-site/  (ou /3d/).
+
+Important : ouvrir index.html en double-clic depuis le PC ne marche PAS
+(le navigateur bloque le chargement des fichiers en local). Il faut le
+servir par un hébergement ou un petit serveur local.
+
+Netlify (le plus simple, gratuit) : app.netlify.com/drop -> glisser ce dossier.
+
+Fonctions : mode jour / nuit (touche N), rotation automatique (touche R),
+6 vues prédéfinies, capture PNG, plein écran. Compatible PC et mobile.
